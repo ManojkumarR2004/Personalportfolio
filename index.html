@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Manojkumar</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&family=Space+Mono&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f0e8;
+    --yellow: #FFE94A;
+    --coral: #FF4D4D;
+    --teal: #00D4AA;
+    --purple: #8B5CF6;
+    --blue: #3B82F6;
+    --orange: #FF8C42;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 16px; height: 16px;
+    background: var(--yellow);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+  }
+  .cursor-ring {
+    width: 40px; height: 40px;
+    border: 2px solid var(--yellow);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.3s, height 0.3s, border-color 0.3s;
+    opacity: 0.6;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.3;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    padding: 1.5rem 3rem;
+    display: flex; justify-content: space-between; align-items: center;
+    z-index: 100;
+    mix-blend-mode: difference;
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    color: var(--white);
+    letter-spacing: 3px;
+  }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a {
+    color: var(--white);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+    position: relative;
+    transition: color 0.2s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 0;
+    width: 0; height: 1px;
+    background: var(--yellow);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 4rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg-shape {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    animation: float 8s ease-in-out infinite;
+  }
+  .shape1 { width: 600px; height: 600px; background: var(--coral); top: -100px; right: -100px; animation-delay: 0s; }
+  .shape2 { width: 400px; height: 400px; background: var(--teal); bottom: 0; left: 20%; animation-delay: 3s; }
+  .shape3 { width: 300px; height: 300px; background: var(--yellow); top: 30%; left: -50px; animation-delay: 5s; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-30px) scale(1.05); }
+  }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 4px;
+    color: var(--yellow);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    opacity: 0;
+    animation: fadeUp 0.8s forwards 0.3s;
+  }
+  .hero-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 15vw, 14rem);
+    line-height: 0.9;
+    color: var(--white);
+    opacity: 0;
+    animation: fadeUp 0.8s forwards 0.5s;
+  }
+  .hero-name span { color: var(--yellow); }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.6rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--white);
+    opacity: 0.7;
+    margin-top: 1rem;
+    max-width: 600px;
+    opacity: 0;
+    animation: fadeUp 0.8s forwards 0.8s;
+  }
+
+  .hero-cta {
+    margin-top: 2.5rem;
+    display: flex; align-items: center; gap: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s forwards 1s;
+  }
+  .btn-primary {
+    background: var(--yellow);
+    color: var(--black);
+    padding: 1rem 2.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-block;
+    transition: transform 0.2s, background 0.2s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .btn-primary:hover { transform: translateY(-3px); background: var(--coral); color: var(--white); }
+
+  .scroll-hint {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    color: var(--white);
+    opacity: 0.4;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .scroll-hint::before { content: '↓'; }
+
+  .hero-counter {
+    position: absolute;
+    right: 3rem;
+    bottom: 4rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 8rem;
+    color: var(--white);
+    opacity: 0.04;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTION HEADERS */
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: 0.5rem;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 7vw, 6rem);
+    line-height: 1;
+    color: var(--white);
+    margin-bottom: 3rem;
+  }
+
+  /* ABOUT */
+  #about {
+    padding: 8rem 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+  .about-text p {
+    font-size: 1.15rem;
+    line-height: 1.85;
+    color: rgba(245,240,232,0.75);
+    margin-bottom: 1.5rem;
+    font-weight: 300;
+  }
+  .about-text p strong { color: var(--yellow); font-weight: 600; }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .skill-chip {
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 0.8rem 1.2rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    color: var(--white);
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.2s;
+    cursor: default;
+  }
+  .skill-chip::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+  .skill-chip:nth-child(1)::before { background: var(--coral); }
+  .skill-chip:nth-child(2)::before { background: var(--teal); }
+  .skill-chip:nth-child(3)::before { background: var(--yellow); }
+  .skill-chip:nth-child(4)::before { background: var(--purple); }
+  .skill-chip:nth-child(5)::before { background: var(--blue); }
+  .skill-chip:nth-child(6)::before { background: var(--orange); }
+  .skill-chip:hover { border-color: rgba(255,255,255,0.5); transform: translateX(4px); }
+
+  /* PROJECTS */
+  #projects {
+    padding: 6rem 3rem;
+    background: #111;
+  }
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 2rem;
+  }
+  .project-card {
+    background: #1a1a1a;
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+  }
+  .project-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .project-card:hover { transform: translateY(-8px); }
+  .project-card:hover::after { opacity: 1; }
+
+  .card-1 { border-top: 3px solid var(--coral); }
+  .card-1::after { box-shadow: inset 0 0 60px rgba(255,77,77,0.07); }
+  .card-2 { border-top: 3px solid var(--teal); }
+  .card-2::after { box-shadow: inset 0 0 60px rgba(0,212,170,0.07); }
+  .card-3 { border-top: 3px solid var(--yellow); }
+  .card-3::after { box-shadow: inset 0 0 60px rgba(255,233,74,0.07); }
+  .card-4 { border-top: 3px solid var(--purple); }
+  .card-4::after { box-shadow: inset 0 0 60px rgba(139,92,246,0.07); }
+  .card-5 { border-top: 3px solid var(--blue); }
+  .card-5::after { box-shadow: inset 0 0 60px rgba(59,130,246,0.07); }
+
+  .project-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    line-height: 1;
+    opacity: 0.08;
+    position: absolute;
+    top: 1.5rem; right: 2rem;
+    color: var(--white);
+  }
+  .project-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+  }
+  .card-1 .project-tag { color: var(--coral); border: 1px solid var(--coral); }
+  .card-2 .project-tag { color: var(--teal); border: 1px solid var(--teal); }
+  .card-3 .project-tag { color: var(--yellow); border: 1px solid var(--yellow); }
+  .card-4 .project-tag { color: var(--purple); border: 1px solid var(--purple); }
+  .card-5 .project-tag { color: var(--blue); border: 1px solid var(--blue); }
+
+  .project-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 0.8rem;
+  }
+  .project-desc {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: rgba(245,240,232,0.6);
+    font-weight: 300;
+    margin-bottom: 1.5rem;
+  }
+  .project-tools {
+    display: flex; flex-wrap: wrap; gap: 0.5rem;
+  }
+  .tool-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    padding: 0.3rem 0.6rem;
+    background: rgba(255,255,255,0.06);
+    color: rgba(245,240,232,0.5);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .project-result {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    font-size: 0.85rem;
+    color: rgba(245,240,232,0.5);
+    font-style: italic;
+  }
+  .project-result strong { font-style: normal; font-weight: 600; }
+  .card-1 .project-result strong { color: var(--coral); }
+  .card-2 .project-result strong { color: var(--teal); }
+  .card-3 .project-result strong { color: var(--yellow); }
+  .card-4 .project-result strong { color: var(--purple); }
+  .card-5 .project-result strong { color: var(--blue); }
+
+  /* MARQUEE */
+  .marquee-section {
+    padding: 3rem 0;
+    overflow: hidden;
+    background: var(--yellow);
+  }
+  .marquee-track {
+    display: flex;
+    white-space: nowrap;
+    animation: marquee 15s linear infinite;
+  }
+  .marquee-track span {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 4px;
+    color: var(--black);
+    padding: 0 2rem;
+  }
+  .marquee-track span.dot { color: var(--coral); }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* CONTACT */
+  #contact {
+    padding: 8rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  #contact::before {
+    content: 'HELLO';
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 25vw;
+    color: var(--white);
+    opacity: 0.02;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .contact-email {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2rem, 5vw, 4.5rem);
+    color: var(--yellow);
+    text-decoration: none;
+    display: inline-block;
+    margin: 2rem 0;
+    transition: letter-spacing 0.3s;
+    position: relative;
+  }
+  .contact-email:hover { letter-spacing: 4px; color: var(--coral); }
+
+  .contact-links {
+    display: flex; justify-content: center; gap: 3rem; margin-top: 2rem;
+    flex-wrap: wrap;
+  }
+  .contact-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    color: rgba(245,240,232,0.5);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .contact-links a:hover { color: var(--yellow); }
+  .contact-links a::before { content: '→'; }
+
+  /* FOOTER */
+  footer {
+    padding: 2rem 3rem;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  footer span {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: rgba(245,240,232,0.3);
+    text-transform: uppercase;
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(50px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 1.5rem; }
+    .nav-links { display: none; }
+    #hero { padding: 2rem 1.5rem 3rem; }
+    #about { grid-template-columns: 1fr; padding: 5rem 1.5rem; gap: 3rem; }
+    #projects { padding: 5rem 1.5rem; }
+    .projects-grid { grid-template-columns: 1fr; }
+    #contact { padding: 6rem 1.5rem; }
+    footer { padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">MK</div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#projects">Work</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-shape shape1"></div>
+  <div class="hero-bg-shape shape2"></div>
+  <div class="hero-bg-shape shape3"></div>
+  <div class="hero-counter">05</div>
+  <div class="hero-tag">UI/UX Designer & Frontend Developer</div>
+  <h1 class="hero-name">MANOJ<br><span>KUMAR</span></h1>
+  <p class="hero-sub">Crafting bold experiences that live at the intersection of art, design, and human emotion.</p>
+  <div class="hero-cta">
+    <a href="#projects" class="btn-primary">View My Work</a>
+    <span class="scroll-hint">Scroll to explore</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <span>Brand Identity</span><span class="dot">✦</span>
+    <span>UI/UX Design</span><span class="dot">✦</span>
+    <span>Motion Graphics</span><span class="dot">✦</span>
+    <span>Visual Direction</span><span class="dot">✦</span>
+    <span>Print & Digital</span><span class="dot">✦</span>
+    <span>Typography</span><span class="dot">✦</span>
+    <span>Brand Identity</span><span class="dot">✦</span>
+    <span>UI/UX Design</span><span class="dot">✦</span>
+    <span>Motion Graphics</span><span class="dot">✦</span>
+    <span>Visual Direction</span><span class="dot">✦</span>
+    <span>Print & Digital</span><span class="dot">✦</span>
+    <span>Typography</span><span class="dot">✦</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-text reveal">
+    <div class="section-label">/ About Me</div>
+    <h2 class="section-title">Design is<br>my language.</h2>
+    <p>I'm <strong>Manojkumar</strong>, a creative designer passionate about building visual worlds that speak before words do. I turn complex ideas into clean, memorable experiences.</p>
+    <p>I focus on creating pixel-perfect layouts that adapt beautifully across all devices. 
+Designing user-friendly interfaces and clean component structures is something I truly enjoy. 
+I always strive to write clean, reusable, and scalable code that improves performance and maintainability. 
+My workflow involves planning UI structure, wireframing layouts, and converting ideas into visually appealing designs. 
+I constantly explore new trends in modern UI design to keep improving both creativity and technical skills. 
+I’m passionate about bridging design and development to create meaningful digital experiences. 
+My long-term goal is to work in a team where I can collaborate, grow, and contribute to high-quality frontend solutions.</p>
+  </div>
+  <div class="skills-grid reveal">
+    <div class="skill-chip">HTML/CSS</div>
+    <div class="skill-chip">UI / UX Design</div>
+    <div class="skill-chip">Javascript</div>
+    <div class="skill-chip">React.js</div>
+    <div class="skill-chip">Figma & Adobe CC</div>
+    <div class="skill-chip">Wordpress</div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div style="padding: 0">
+    <div class="section-label reveal">/ Selected Work</div>
+    <h2 class="section-title reveal">Projects<br>that matter.</h2>
+  </div>
+  <div class="projects-grid">
+
+    <div class="project-card card-1 reveal">
+      <div class="project-num">01</div>
+      <span class="project-tag">Branding</span>
+      <h3 class="project-title">Luminary Rebrand</h3>
+      <p class="project-desc">Complete visual identity overhaul for a sustainable fashion startup — logo system, color palette, brand guidelines, and packaging design that captured the brand's bold ethos.</p>
+      <div class="project-tools">
+        <span class="tool-tag">Illustrator</span>
+        <span class="tool-tag">Figma</span>
+        <span class="tool-tag">Photoshop</span>
+      </div>
+     
+    </div>
+
+    <div class="project-card card-2 reveal">
+      <div class="project-num">02</div>
+      <span class="project-tag">UI / UX</span>
+      <h3 class="project-title">CryptoWallet App</h3>
+      <p class="project-desc">Designed the end-to-end experience for a personal finance app — from user research and wireframes to a full high-fidelity prototype with micro-interactions.</p>
+      <div class="project-tools">
+        <span class="tool-tag">Figma</span>
+        <span class="tool-tag">Protopie</span>
+        <span class="tool-tag">User Research</span>
+      </div>
+      
+    </div>
+
+    <div class="project-card card-3 reveal">
+      <div class="project-num">03</div>
+      <span class="project-tag">Motion</span>
+      <h3 class="project-title">Echo Campaign</h3>
+      <p class="project-desc">A series of motion graphics and animated social content for a music streaming platform's global campaign — designed to feel alive, rhythmic, and culturally resonant.</p>
+      <div class="project-tools">
+        <span class="tool-tag">After Effects</span>
+        <span class="tool-tag">Cinema 4D</span>
+        <span class="tool-tag">Premiere</span>
+      </div>
+      
+    </div>
+
+    <div class="project-card card-4 reveal">
+      <div class="project-num">04</div>
+      <span class="project-tag">Print</span>
+      <h3 class="project-title">Veritas Magazine</h3>
+      <p class="project-desc">Art directed and designed a quarterly culture magazine — editorial layouts, photo direction, and typographic systems that balanced beauty with readability.</p>
+      <div class="project-tools">
+        <span class="tool-tag">InDesign</span>
+        <span class="tool-tag">Illustrator</span>
+        <span class="tool-tag">Art Direction</span>
+      </div>
+      
+    </div>
+
+    <div class="project-card card-5 reveal">
+      <div class="project-num">05</div>
+      <span class="project-tag">Web</span>
+      <h3 class="project-title">Kova Studio Website</h3>
+      <p class="project-desc">Designed and built a portfolio website for an architecture firm — minimal, bold, and expressive, with immersive full-bleed imagery and smooth scroll interactions.</p>
+      <div class="project-tools">
+        <span class="tool-tag">Figma</span>
+        <span class="tool-tag">Webflow</span>
+        <span class="tool-tag">GSAP</span>
+      </div>
+      
+    </div>
+
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label reveal">/ Get In Touch</div>
+  <h2 class="section-title reveal">Let's make<br>something great.</h2>
+  <p class="reveal" style="color: rgba(245,240,232,0.5); font-size: 1rem; max-width: 500px; margin: 0 auto; line-height: 1.7;">
+    Open to freelance projects, collaborations, and full-time opportunities. If you have an exciting challenge, I'd love to hear about it.
+  </p>
+  <a href="mailto:manojkumar@email.com" class="contact-email reveal">manojkumarrofficial21@email.com</a>
+  <div class="contact-links reveal">
+    <a href="#">LinkedIn</a>
+    <a href="#">Dribbble</a>
+    <a href="#">Behance</a>
+    <a href="#">Instagram</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2025 Manojkumar. All rights reserved.</span>
+  <span>Creative Designer · Chennai, India</span>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button, .project-card, .skill-chip').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '8px';
+      cursor.style.height = '8px';
+      ring.style.width = '60px';
+      ring.style.height = '60px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '16px';
+      cursor.style.height = '16px';
+      ring.style.width = '40px';
+      ring.style.height = '40px';
+    });
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
